@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KP Pension, GP Fund &amp; Payroll Calculator — Zahoor Ali Mehdi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-mint: #EFF6F2;
+      --emerald-dark: #0B5636;
+      --emerald-mid: #127248;
+      --emerald-soft: #E8F4ED;
+      --gold-dark: #9C6612;
+      --gold-soft: #FDF6E8;
+      --blue-dark: #20529E;
+      --blue-soft: #EBF2FD;
+      --red-dark: #B02C26;
+      --red-soft: #FDF0EF;
+      --ink: #10241B;
+    }
+    body {
+      background-color: var(--bg-mint);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .zm-card {
+      background: #ffffff;
+      border: 1.5px solid #D3E4DA;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(11, 86, 54, 0.05);
+    }
+    .zm-tab-active {
+      background-color: var(--emerald-dark);
+      color: #ffffff;
+      border-color: var(--emerald-dark);
+    }
+    .zm-tab-idle {
+      background-color: #ffffff;
+      color: var(--ink);
+      border-color: #C7DCD0;
+    }
+    .zm-tab-idle:hover {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+    }
+    input[type="range"] {
+      accent-color: #0B5636;
+    }
+    @keyframes ytArrowNudge {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+    .yt-arrow-nudge {
+      animation: ytArrowNudge 1.2s ease-in-out infinite;
+    }
+    .yt-sub-btn {
+      background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
+      box-shadow: 0 4px 14px rgba(255, 0, 0, 0.32);
+    }
+    .yt-sub-btn:hover {
+      background: linear-gradient(135deg, #E60000 0%, #B30000 100%);
+      box-shadow: 0 6px 18px rgba(204, 0, 0, 0.42);
+      transform: translateY(-1px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .zm-card { box-shadow: none !important; border: 1px solid #999 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-[#0B5636] px-5 py-3 text-sm font-semibold text-white shadow-xl transition-opacity duration-200 no-print"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 border-b border-[#CFE1D7] bg-[#EFF6F2]/95 backdrop-blur-sm no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0B5636] text-base font-extrabold tracking-tight text-white shadow">
+          ZM
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-wide text-[#10241B] sm:text-base">ZAHOOR ALI MEHDI</div>
+          <div id="hdr-sub" class="text-xs font-medium text-[#4D6B5D]">KP Pension, GP Fund &amp; Payroll Calculator</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 rounded-full border border-[#F5C2C0] bg-[#FFF5F5] py-1 pl-3 pr-1 shadow-sm">
+          <span class="flex items-center gap-1.5 text-xs font-bold text-[#B02C26]" dir="rtl">
+            <span>اس بٹن پر کلک کریں</span>
+          </span>
+          <svg class="yt-arrow-nudge h-4 w-4 shrink-0 text-[#FF0000]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <polyline points="14 6 20 12 14 18"></polyline>
+          </svg>
+          <a href="https://www.youtube.com/c/ZahoorAliMehdi" target="_blank" rel="noopener noreferrer"
+             title="YouTube چینل ظہور علی مہدی پر جانے کے لیے کلک کریں"
+             class="yt-sub-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-extrabold text-white transition duration-200 sm:text-sm">
+            <svg class="h-4 w-5 shrink-0 fill-white" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span dir="rtl" class="leading-none tracking-normal">ظہور علی مہدی</span>
+            <span class="hidden rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white sm:inline-block">Subscribe</span>
+          </a>
+        </div>
+        <button id="lang-btn" type="button" class="rounded-full border border-[#0B5636] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0B5636] transition hover:bg-[#E8F4ED]">
+          Roman Urdu
+        </button>
+        <button id="print-btn" type="button" class="rounded-full bg-[#20529E] px-3.5 py-1.5 text-xs font-bold text-white transition hover:opacity-90">
+          Print / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3">
+      <button type="button" data-tab="pension" class="tab-btn zm-tab-active shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm">
+        Pension (2021)
+      </button>
+      <button type="button" data-tab="gpf" class="tab-btn zm-tab-idle shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm">
+        GP Fund (GPF)
+      </button>
+      <button type="button" data-tab="payroll" class="tab-btn zm-tab-idle shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm">
+        Salary &amp; Payroll
+      </button>
+      <button type="button" data-tab="table" class="tab-btn zm-tab-idle shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm">
+        LPR &amp; Factor Table
+      </button>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 pb-16">
+
+    <!-- Notice Strip -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B8D1C4] bg-[#E8F4ED] px-4 py-3 text-xs text-[#10241B] sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-block rounded-md bg-[#0B5636] px-2 py-0.5 text-[11px] font-bold text-white">KP RULES 2021</span>
+        <span id="notice-txt">Official formulas &amp; Age 20–80 commutation factors (DAO Dir Lower / KP Notification 06-09-2021). Verify fluctuating FY rates before final filing.</span>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 1: PENSION CALCULATOR ===================== -->
+    <section id="tab-pension" class="tab-panel">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- Inputs -->
+        <div class="zm-card p-5 lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 id="p-form-title" class="text-lg font-extrabold text-[#0B5636]">Pension Inputs</h2>
+            <button id="p-reset-btn" type="button" class="rounded-lg border border-[#C7DCD0] bg-[#F6FAF8] px-3 py-1 text-xs font-semibold text-[#0B5636] hover:bg-[#E8F4ED]">
+              Load Rs 80,000 Example
+            </button>
+          </div>
+
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            <div>
+              <label for="p-bps" class="mb-1 block text-xs font-bold text-[#355246]">BPS Scale (1–22)</label>
+              <select id="p-bps" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="p-age" class="mb-1 block text-xs font-bold text-[#355246]">Retirement Age (20–80)</label>
+              <input id="p-age" type="number" min="20" max="80" value="60" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="p-basic" class="mb-1 block text-xs font-bold text-[#355246]">Running Basic Pay (Rs)</label>
+              <input id="p-basic" type="number" min="0" step="100" value="80000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="p-special" class="mb-1 block text-xs font-bold text-[#355246]">Special / Personal / Tech Pay</label>
+              <input id="p-special" type="number" min="0" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="p-spa" class="mb-1 block text-xs font-bold text-[#355246]">Senior Post Allowance</label>
+              <input id="p-spa" type="number" min="0" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="p-inc" class="mb-1 block text-xs font-bold text-[#355246]">+1 Increment (Post 1 June)</label>
+              <input id="p-inc" type="number" min="0" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="p-lpr-inc" class="mb-1 block text-xs font-bold text-[#355246]">+ LPR Increment</label>
+              <input id="p-lpr-inc" type="number" min="0" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="p-years" class="mb-1 block text-xs font-bold text-[#355246]">Qualifying Service (Years)</label>
+              <input id="p-years" type="number" min="0" max="45" step="0.5" value="28" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+              <div class="mt-1 text-[11px] text-[#567467]">Min 10 yrs • Max counted: 30 yrs</div>
+            </div>
+            <div>
+              <label for="p-months" class="mb-1 block text-xs font-bold text-[#355246]">Extra Months (0–11)</label>
+              <input id="p-months" type="number" min="0" max="11" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+              <div class="mt-1 text-[11px] text-[#567467]">6+ months rounds to 1 yr</div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="mb-1 flex items-center justify-between">
+                <label for="p-comm" class="text-xs font-bold text-[#355246]">Commutation % (Max 35%)</label>
+                <span id="p-comm-lbl" class="rounded-md bg-[#E8F4ED] px-2 py-0.5 text-xs font-extrabold text-[#0B5636]">35%</span>
+              </div>
+              <input id="p-comm" type="range" min="0" max="35" step="1" value="35" class="w-full" />
+            </div>
+
+            <div>
+              <label for="p-med-pct" class="mb-1 block text-xs font-bold text-[#355246]">Medical Allowance (% of Net)</label>
+              <input id="p-med-pct" type="number" min="0" max="100" step="1" value="20" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+              <div class="mt-1 text-[11px] text-[#567467]">25% (BS 1–15) • 20% (BS 16–22)</div>
+            </div>
+            <div>
+              <label for="p-inc-pct" class="mb-1 block text-xs font-bold text-[#355246]">Notified Increases (% optional)</label>
+              <input id="p-inc-pct" type="number" min="0" max="200" step="0.5" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+              <div class="mt-1 text-[11px] text-[#567467]">Enter applicable budget % if any</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="flex flex-col gap-5 lg:col-span-7">
+          <div id="p-eligibility-banner" class="hidden rounded-2xl border border-[#C43E38] bg-[#FDF0EF] p-4 text-sm font-bold text-[#B02C26]"></div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border-2 border-[#127248] bg-[#E8F4ED] p-4">
+              <div class="text-xs font-bold uppercase tracking-wide text-[#0B5636]">Gross Pension (Monthly)</div>
+              <div id="r-gross" class="mt-1 text-2xl font-extrabold text-[#10241B] sm:text-3xl">Rs 52,266.67</div>
+              <div id="r-gross-sub" class="mt-1 text-xs text-[#436154]">80,000 × 28 × 7 / 300</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#346AB8] bg-[#EBF2FD] p-4">
+              <div class="text-xs font-bold uppercase tracking-wide text-[#20529E]">Commuted Portion</div>
+              <div id="r-commuted" class="mt-1 text-2xl font-extrabold text-[#10241B] sm:text-3xl">Rs 18,293.33</div>
+              <div id="r-commuted-sub" class="mt-1 text-xs text-[#3C5880]">35% of Gross Pension</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#BC8220] bg-[#FDF6E8] p-4">
+              <div class="text-xs font-bold uppercase tracking-wide text-[#9C6612]">Lump Sum Commutation</div>
+              <div id="r-lump" class="mt-1 text-2xl font-extrabold text-[#10241B] sm:text-3xl">Rs 27,15,879</div>
+              <div id="r-lump-sub" class="mt-1 text-xs text-[#7B5B23]">Factor at Age 60: 12.3719</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#0B5636] bg-[#0B5636] p-4 text-white">
+              <div class="text-xs font-bold uppercase tracking-wide text-[#CBE8D8]">Monthly Net Pension</div>
+              <div id="r-net" class="mt-1 text-2xl font-extrabold sm:text-3xl">Rs 33,973.33</div>
+              <div id="r-net-sub" class="mt-1 text-xs text-[#D8EFE2]">Before Medical &amp; Increases</div>
+            </div>
+          </div>
+
+          <!-- Extra Breakdown Card -->
+          <div class="zm-card p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#0B5636]">Detailed Breakdown &amp; Rule 14 Restoration</h3>
+              <button id="copy-pension-btn" type="button" class="rounded-lg border border-[#0B5636] px-3 py-1 text-xs font-bold text-[#0B5636] hover:bg-[#E8F4ED] no-print">
+                Copy Summary
+              </button>
+            </div>
+            <div class="grid gap-3 text-sm sm:grid-cols-2">
+              <div class="flex items-center justify-between rounded-xl bg-[#F4F9F6] px-3.5 py-2.5">
+                <span class="text-[#4B685B]">Pensionable Emoluments</span>
+                <span id="r-emol" class="font-bold text-[#10241B]">Rs 80,000</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-[#F4F9F6] px-3.5 py-2.5">
+                <span class="text-[#4B685B]">Effective Years (max 30)</span>
+                <span id="r-eff-yrs" class="font-bold text-[#10241B]">28.0 yrs</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-[#F4F9F6] px-3.5 py-2.5">
+                <span class="text-[#4B685B]">Medical Allowance (est.)</span>
+                <span id="r-med" class="font-bold text-[#20529E]">Rs 6,794.67</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-[#F4F9F6] px-3.5 py-2.5">
+                <span class="text-[#4B685B]">Notified Increases (est.)</span>
+                <span id="r-inc-amt" class="font-bold text-[#20529E]">Rs 0.00</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl border border-[#127248] bg-[#E8F4ED] px-3.5 py-2.5 sm:col-span-2">
+                <span class="font-bold text-[#0B5636]">Total Est. Monthly Take-Home (Net + Med + Increases)</span>
+                <span id="r-total-monthly" class="text-lg font-extrabold text-[#0B5636]">Rs 40,768.00</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-[#FDF6E8] px-3.5 py-2.5">
+                <span class="text-[#7A5416]">Restoration After (Rule 14)</span>
+                <span id="r-restore" class="font-extrabold text-[#9C6612]">12 Years</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-[#FDF0EF] px-3.5 py-2.5">
+                <span class="text-[#8F2823]">Death-in-Service Gratuity (25%)</span>
+                <span id="r-gratuity" class="font-bold text-[#B02C26]">Rs 19,39,913</span>
+              </div>
+            </div>
+            <div class="mt-4 relative h-56">
+              <canvas id="pensionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: GP FUND CALCULATOR ===================== -->
+    <section id="tab-gpf" class="tab-panel hidden">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="zm-card p-5 lg:col-span-5">
+          <h2 class="mb-4 text-lg font-extrabold text-[#0B5636]">GP Fund (GPF) Projection</h2>
+          <div class="space-y-3.5">
+            <div>
+              <label for="g-open" class="mb-1 block text-xs font-bold text-[#355246]">Opening Balance (Rs)</label>
+              <input id="g-open" type="number" min="0" step="1000" value="500000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="g-sub" class="mb-1 block text-xs font-bold text-[#355246]">Monthly Subscription (Rs)</label>
+              <input id="g-sub" type="number" min="0" step="100" value="4500" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="g-rate" class="mb-1 block text-xs font-bold text-[#355246]">Annual Markup / Profit %</label>
+                <input id="g-rate" type="number" min="0" max="40" step="0.1" value="12.0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+              </div>
+              <div>
+                <label for="g-years" class="mb-1 block text-xs font-bold text-[#355246]">Years to Project</label>
+                <input id="g-years" type="number" min="1" max="35" value="10" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="g-growth" class="mb-1 block text-xs font-bold text-[#355246]">Annual Subscription Increase % (Optional)</label>
+              <input id="g-growth" type="number" min="0" max="20" step="0.5" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div class="rounded-xl border border-[#E5C98B] bg-[#FDF6E8] p-3 text-xs text-[#7A5416]">
+              <strong>Note:</strong> Annual GP Fund markup rate is notified each fiscal year by the KP Finance Department. Default value is an editable example — enter the notified FY rate for exact figures.
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-5 lg:col-span-7">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border-2 border-[#346AB8] bg-[#EBF2FD] p-4">
+              <div class="text-xs font-bold uppercase text-[#20529E]">Total Contributed</div>
+              <div id="g-tot-contrib" class="mt-1 text-xl font-extrabold text-[#10241B] sm:text-2xl">Rs 10,40,000</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#BC8220] bg-[#FDF6E8] p-4">
+              <div class="text-xs font-bold uppercase text-[#9C6612]">Total Profit Earned</div>
+              <div id="g-tot-profit" class="mt-1 text-xl font-extrabold text-[#10241B] sm:text-2xl">Rs 0</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#0B5636] bg-[#0B5636] p-4 text-white">
+              <div class="text-xs font-bold uppercase text-[#CBE8D8]">Projected Balance</div>
+              <div id="g-final" class="mt-1 text-xl font-extrabold sm:text-2xl">Rs 0</div>
+            </div>
+          </div>
+
+          <div class="zm-card p-5">
+            <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wide text-[#0B5636]">Year-by-Year Growth Chart</h3>
+            <div class="relative h-64">
+              <canvas id="gpfChart"></canvas>
+            </div>
+          </div>
+
+          <div class="zm-card overflow-hidden">
+            <div class="max-h-72 overflow-x-auto overflow-y-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="sticky top-0 bg-[#E8F4ED] text-[#0B5636]">
+                  <tr>
+                    <th class="px-4 py-2.5 font-bold">Year</th>
+                    <th class="px-4 py-2.5 font-bold">Opening</th>
+                    <th class="px-4 py-2.5 font-bold">Yearly Deposit</th>
+                    <th class="px-4 py-2.5 font-bold">Markup Profit</th>
+                    <th class="px-4 py-2.5 font-bold">Closing</th>
+                  </tr>
+                </thead>
+                <tbody id="gpf-tbody" class="divide-y divide-[#E4EFE8]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: PAYROLL & SALARY SLIP ===================== -->
+    <section id="tab-payroll" class="tab-panel hidden">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="zm-card p-5 lg:col-span-6">
+          <h2 class="mb-4 text-lg font-extrabold text-[#0B5636]">Earnings &amp; Deductions</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="s-bps" class="mb-1 block text-xs font-bold text-[#355246]">BPS Scale (Auto BFKP Rate)</label>
+              <select id="s-bps" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="s-basic" class="mb-1 block text-xs font-bold text-[#355246]">Basic Pay (Rs)</label>
+              <input id="s-basic" type="number" min="0" value="65000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="s-hra" class="mb-1 block text-xs font-bold text-[#355246]">House Rent Allowance</label>
+              <input id="s-hra" type="number" min="0" value="6500" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="s-conv" class="mb-1 block text-xs font-bold text-[#355246]">Conveyance Allowance</label>
+              <input id="s-conv" type="number" min="0" value="5000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="s-med" class="mb-1 block text-xs font-bold text-[#355246]">Medical Allowance</label>
+              <input id="s-med" type="number" min="0" value="3000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="s-adhoc" class="mb-1 block text-xs font-bold text-[#355246]">Adhoc Relief Allowances (Total)</label>
+              <input id="s-adhoc" type="number" min="0" value="18000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="s-other-earn" class="mb-1 block text-xs font-bold text-[#355246]">Special / Qualification / Senior Post / Other Allowances</label>
+              <input id="s-other-earn" type="number" min="0" value="0" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2 text-sm font-semibold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="my-4 border-t border-[#DAE9E1] pt-4">
+            <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wide text-[#B02C26]">Monthly Deductions</h3>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="d-gpf" class="mb-1 block text-xs font-bold text-[#355246]">GP Fund Deduction (Rs)</label>
+                <input id="d-gpf" type="number" min="0" value="4500" class="w-full rounded-xl border border-[#E4C2C0] bg-[#FFFBFB] px-3 py-2 text-sm font-semibold focus:border-[#B02C26] focus:outline-none" />
+              </div>
+              <div>
+                <label for="d-bf" class="mb-1 block text-xs font-bold text-[#355246]">Benevolent Fund (KP Official)</label>
+                <input id="d-bf" type="number" min="0" value="1500" class="w-full rounded-xl border border-[#E4C2C0] bg-[#FFFBFB] px-3 py-2 text-sm font-bold focus:border-[#B02C26] focus:outline-none" />
+                <div class="mt-1 text-[11px] text-[#567467]">w.e.f. 01-03-2021: BS 1–4: 600 • BS 5–15: 1,200 • BS 16+: 1,500</div>
+              </div>
+              <div>
+                <label for="d-gi" class="mb-1 block text-xs font-bold text-[#355246]">Group Insurance (GI)</label>
+                <input id="d-gi" type="number" min="0" value="350" class="w-full rounded-xl border border-[#E4C2C0] bg-[#FFFBFB] px-3 py-2 text-sm font-semibold focus:border-[#B02C26] focus:outline-none" />
+              </div>
+              <div>
+                <label for="d-tax" class="mb-1 block text-xs font-bold text-[#355246]">Income Tax (Monthly)</label>
+                <input id="d-tax" type="number" min="0" value="0" class="w-full rounded-xl border border-[#E4C2C0] bg-[#FFFBFB] px-3 py-2 text-sm font-semibold focus:border-[#B02C26] focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="d-other" class="mb-1 block text-xs font-bold text-[#355246]">Other Deductions (House Loan / Advance / EOBI etc.)</label>
+                <input id="d-other" type="number" min="0" value="0" class="w-full rounded-xl border border-[#E4C2C0] bg-[#FFFBFB] px-3 py-2 text-sm font-semibold focus:border-[#B02C26] focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-5 lg:col-span-6">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border-2 border-[#127248] bg-[#E8F4ED] p-4">
+              <div class="text-xs font-bold uppercase text-[#0B5636]">Gross Salary</div>
+              <div id="s-gross-out" class="mt-1 text-xl font-extrabold text-[#10241B]">Rs 97,500</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#C43E38] bg-[#FDF0EF] p-4">
+              <div class="text-xs font-bold uppercase text-[#B02C26]">Deductions</div>
+              <div id="s-ded-out" class="mt-1 text-xl font-extrabold text-[#B02C26]">Rs 6,350</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#0B5636] bg-[#0B5636] p-4 text-white">
+              <div class="text-xs font-bold uppercase text-[#CBE8D8]">Net Take-Home</div>
+              <div id="s-net-out" class="mt-1 text-xl font-extrabold">Rs 91,150</div>
+            </div>
+          </div>
+
+          <div class="zm-card p-5">
+            <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wide text-[#0B5636]">Take-Home vs Deductions</h3>
+            <div class="relative h-64">
+              <canvas id="salaryChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: LPR & COMMUTATION TABLE ===================== -->
+    <section id="tab-table" class="tab-panel hidden">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- LPR Leave Encashment -->
+        <div class="zm-card p-5 lg:col-span-5">
+          <h2 class="mb-4 text-lg font-extrabold text-[#0B5636]">Leave Encashment (LPR)</h2>
+          <div class="space-y-3.5">
+            <div>
+              <label for="l-basic" class="mb-1 block text-xs font-bold text-[#355246]">Running Basic Pay (Rs)</label>
+              <input id="l-basic" type="number" min="0" value="80000" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div>
+              <label for="l-days" class="mb-1 block text-xs font-bold text-[#355246]">Leave Days (Max 365)</label>
+              <input id="l-days" type="number" min="0" max="365" value="365" class="w-full rounded-xl border border-[#C7DCD0] bg-[#FBFDFC] px-3 py-2.5 text-sm font-bold focus:border-[#0B5636] focus:outline-none" />
+            </div>
+            <div class="rounded-2xl border-2 border-[#0B5636] bg-[#E8F4ED] p-4">
+              <div class="text-xs font-bold uppercase text-[#0B5636]">Estimated Leave Encashment</div>
+              <div id="l-out" class="mt-1 text-2xl font-extrabold text-[#10241B]">Rs 9,73,333</div>
+              <div class="mt-1 text-xs text-[#436154]">Formula: (Basic Pay ÷ 30) × Days (max 365)</div>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-[#C7DCD0] bg-[#F6FAF8] p-4 text-xs text-[#2B463A] space-y-2">
+            <div class="font-extrabold text-[#0B5636]">Quick KP Pension Rules Reference</div>
+            <div>• <strong>Rule 3:</strong> Min 10 yrs service; EOL excluded; ≤6 mo deficiency condoned.</div>
+            <div>• <strong>Rules 4 &amp; 5:</strong> Superannuation age 60; Retiring 25 yrs service or age 55 (later).</div>
+            <div>• <strong>Rule 14:</strong> Restoration rounds &lt;6 mo down, ≥6 mo up to 1 yr.</div>
+            <div>• <strong>Family Pension:</strong> Confirm Rule 10(3) (100%) vs Gazette forms (75%) and latest circulars.</div>
+          </div>
+        </div>
+
+        <!-- 61-row Commutation Table -->
+        <div class="zm-card p-5 lg:col-span-7">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-[#0B5636]">KP Commutation Factor Table (Ages 20–80)</h2>
+            <input id="t-search" type="text" placeholder="Filter age (e.g. 60)..." class="rounded-full border border-[#C7DCD0] bg-[#FBFDFC] px-3.5 py-1.5 text-xs font-semibold focus:border-[#0B5636] focus:outline-none" />
+          </div>
+          <div class="max-h-96 overflow-y-auto rounded-xl border border-[#D3E4DA]">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="sticky top-0 bg-[#0B5636] text-white">
+                <tr>
+                  <th class="px-4 py-2.5 font-bold">Age Next Birthday</th>
+                  <th class="px-4 py-2.5 font-bold">Commutation Factor</th>
+                  <th class="px-4 py-2.5 font-bold">Restoration (Rule 14)</th>
+                </tr>
+              </thead>
+              <tbody id="factor-tbody" class="divide-y divide-[#E4EFE8]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#CFE1D7] bg-white/80 py-5 text-center text-xs text-[#4D6B5D] no-print">
+    <strong>ZM — Zahoor Ali Mehdi</strong> • KP Civil Servants Pension, GP Fund &amp; Payroll Guide (GitHub Pages Ready)
+  </footer>
+
+  <script>
+    // Exact KP Commutation Factor Table (Ages 20–80) — notified 06-09-2021
+    const FACTORS = {
+      20: 40.5043, 21: 39.7341, 22: 38.9653, 23: 38.1974, 24: 37.4307,
+      25: 36.6651, 26: 35.9006, 27: 35.1372, 28: 34.3750, 29: 33.6143,
+      30: 32.8071, 31: 32.0974, 32: 31.3412, 33: 30.5869, 34: 29.8343,
+      35: 29.0841, 36: 28.3362, 37: 27.5908, 38: 26.8482, 39: 26.1009,
+      40: 25.3728, 41: 24.6406, 42: 23.9126, 43: 23.1840, 44: 22.4713,
+      45: 21.7592, 46: 21.0538, 47: 20.3555, 48: 19.6653, 49: 18.9841,
+      50: 18.3129, 51: 17.6526, 52: 17.0050, 53: 16.3710, 54: 15.7517,
+      55: 15.1478, 56: 14.5602, 57: 13.9888, 58: 13.4340, 59: 12.8953,
+      60: 12.3719, 61: 11.8632, 62: 11.3684, 63: 10.8872, 64: 10.4191,
+      65:  9.9639, 66:  9.5214, 67:  9.0914, 68:  8.6742, 69:  8.2697,
+      70:  7.8778, 71:  7.4983, 72:  7.1314, 73:  6.7766, 74:  6.4342,
+      75:  6.1039, 76:  5.7858, 77:  5.4797, 78:  5.1854, 79:  4.9030,
+      80:  4.6321
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtPKInt(val) {
+      const n = Math.round(Number(val) || 0);
+      const sign = n < 0 ? '-' : '';
+      const s = Math.abs(n).toString();
+      if (s.length <= 3) return sign + s;
+      const last3 = s.slice(-3);
+      let rest = s.slice(0, -3);
+      const parts = [];
+      while (rest.length > 2) {
+        parts.unshift(rest.slice(-2));
+        rest = rest.slice(0, -2);
+      }
+      if (rest) parts.unshift(rest);
+      return sign + parts.join(',') + ',' + last3;
+    }
+
+    function fmtRsDec(val) {
+      const n = Number(val) || 0;
+      return 'Rs ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtRsPK(val) {
+      return 'Rs ' + fmtPKInt(val);
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Summary copied!')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied!');
+      } catch (e) {
+        showToast('Copy not supported here.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function restoreYears(factor) {
+      const whole = Math.floor(factor);
+      const frac = factor - whole;
+      return frac >= 0.5 ? whole + 1 : whole;
+    }
+
+    // Populate BPS selects
+    function initBPS() {
+      ['p-bps', 's-bps'].forEach((id) => {
+        const sel = $(id);
+        for (let b = 1; b <= 22; b++) {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.textContent = 'BPS-' + String(b).padStart(2, '0');
+          if (b === 17) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function getBFKPRate(bps) {
+      if (bps <= 4) return 600;
+      if (bps <= 15) return 1200;
+      return 1500;
+    }
+
+    // Charts
+    let pensionChart = null;
+    let gpfChart = null;
+    let salaryChart = null;
+
+    function updatePension() {
+      const bps = parseInt($('p-bps').value, 10) || 17;
+      let age = parseInt($('p-age').value, 10) || 60;
+      if (age < 20) age = 20;
+      if (age > 80) age = 80;
+      const factor = FACTORS[age] || 12.3719;
+
+      const basic = Math.max(0, parseFloat($('p-basic').value) || 0);
+      const special = Math.max(0, parseFloat($('p-special').value) || 0);
+      const spa = Math.max(0, parseFloat($('p-spa').value) || 0);
+      const inc = Math.max(0, parseFloat($('p-inc').value) || 0);
+      const lprInc = Math.max(0, parseFloat($('p-lpr-inc').value) || 0);
+      const emol = basic + special + spa + inc + lprInc;
+
+      const rawYrs = Math.max(0, parseFloat($('p-years').value) || 0);
+      const months = Math.max(0, Math.min(11, parseInt($('p-months').value, 10) || 0));
+      let roundedYrs = rawYrs + (months >= 6 ? 1 : 0);
+      const banner = $('p-eligibility-banner');
+      if (roundedYrs < 10) {
+        banner.textContent = 'Note: Under Rule 3, minimum 10 years qualifying service is required for pension.';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+      const effYrs = Math.min(30, roundedYrs);
+
+      const commPct = Math.max(0, Math.min(35, parseFloat($('p-comm').value) || 0));
+      $('p-comm-lbl').textContent = commPct + '%';
+
+      const medPct = Math.max(0, parseFloat($('p-med-pct').value) || 0);
+      const incPct = Math.max(0, parseFloat($('p-inc-pct').value) || 0);
+
+      const gross = emol * effYrs * (7 / 300);
+      const commuted = gross * (commPct / 100);
+      const lump = commuted * 12 * factor;
+      const net = gross - commuted;
+      const medAmt = net * (medPct / 100);
+      const incAmt = net * (incPct / 100);
+      const totalMonthly = net + medAmt + incAmt;
+      const restYrs = restoreYears(factor);
+      const gratuity = (gross * 0.25) * 12 * factor;
+
+      $('r-gross').textContent = fmtRsDec(gross);
+      $('r-gross-sub').textContent = `${emol.toLocaleString('en-US')} × ${effYrs} × 7 / 300`;
+      $('r-commuted').textContent = fmtRsDec(commuted);
+      $('r-commuted-sub').textContent = `${commPct}% of Gross Pension`;
+      $('r-lump').textContent = fmtRsPK(lump);
+      $('r-lump-sub').textContent = `Factor at Age ${age}: ${factor.toFixed(4)}`;
+      $('r-net').textContent = fmtRsDec(net);
+      $('r-net-sub').textContent = 'Before Medical & Increases';
+
+      $('r-emol').textContent = fmtRsPK(emol);
+      $('r-eff-yrs').textContent = effYrs.toFixed(1) + ' yrs';
+      $('r-med').textContent = fmtRsDec(medAmt);
+      $('r-inc-amt').textContent = fmtRsDec(incAmt);
+      $('r-total-monthly').textContent = fmtRsDec(totalMonthly);
+      $('r-restore').textContent = restYrs + ' Years';
+      $('r-gratuity').textContent = fmtRsPK(gratuity);
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = $('pensionChart').getContext('2d');
+        const data = [Math.round(net), Math.round(commuted), Math.round(medAmt), Math.round(incAmt)];
+        if (pensionChart) pensionChart.destroy();
+        pensionChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Net Pension', 'Commuted', 'Medical Allow.', 'Increases'],
+            datasets: [{
+              label: 'Monthly Amount (Rs)',
+              data,
+              backgroundColor: ['#0B5636', '#346AB8', '#BC8220', '#4ADEA0'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    function updateGPF() {
+      const opening = Math.max(0, parseFloat($('g-open').value) || 0);
+      let monthly = Math.max(0, parseFloat($('g-sub').value) || 0);
+      const rate = Math.max(0, parseFloat($('g-rate').value) || 0) / 100;
+      const years = Math.max(1, Math.min(35, parseInt($('g-years').value, 10) || 10));
+      const growth = Math.max(0, parseFloat($('g-growth').value) || 0) / 100;
+
+      let bal = opening;
+      let totalContrib = opening;
+      let totalProfit = 0;
+      const labels = [];
+      const contribSeries = [];
+      const profitSeries = [];
+      const tbody = $('gpf-tbody');
+      tbody.innerHTML = '';
+
+      for (let y = 1; y <= years; y++) {
+        const startBal = bal;
+        const yearlyDep = monthly * 12;
+        const profit = (startBal + yearlyDep * 0.5) * rate;
+        bal = startBal + yearlyDep + profit;
+        totalContrib += yearlyDep;
+        totalProfit += profit;
+
+        labels.push('Yr ' + y);
+        contribSeries.push(Math.round(totalContrib));
+        profitSeries.push(Math.round(totalProfit));
+
+        const tr = document.createElement('tr');
+        tr.className = y % 2 === 0 ? 'bg-[#F8FBF9]' : 'bg-white';
+        tr.innerHTML = `
+          <td class="px-4 py-2 font-bold text-[#0B5636]">${y}</td>
+          <td class="px-4 py-2">${fmtPKInt(startBal)}</td>
+          <td class="px-4 py-2">${fmtPKInt(yearlyDep)}</td>
+          <td class="px-4 py-2 font-semibold text-[#9C6612]">+${fmtPKInt(profit)}</td>
+          <td class="px-4 py-2 font-bold text-[#10241B]">${fmtPKInt(bal)}</td>
+        `;
+        tbody.appendChild(tr);
+
+        monthly = monthly * (1 + growth);
+      }
+
+      $('g-tot-contrib').textContent = fmtRsPK(totalContrib);
+      $('g-tot-profit').textContent = fmtRsPK(totalProfit);
+      $('g-final').textContent = fmtRsPK(bal);
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = $('gpfChart').getContext('2d');
+        if (gpfChart) gpfChart.destroy();
+        gpfChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Contributions', data: contribSeries, backgroundColor: '#20529E', borderRadius: 4 },
+              { label: 'Markup Profit', data: profitSeries, backgroundColor: '#BC8220', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true }
+            }
+          }
+        });
+      }
+    }
+
+    function updatePayroll() {
+      const earn =
+        (parseFloat($('s-basic').value) || 0) +
+        (parseFloat($('s-hra').value) || 0) +
+        (parseFloat($('s-conv').value) || 0) +
+        (parseFloat($('s-med').value) || 0) +
+        (parseFloat($('s-adhoc').value) || 0) +
+        (parseFloat($('s-other-earn').value) || 0);
+
+      const ded =
+        (parseFloat($('d-gpf').value) || 0) +
+        (parseFloat($('d-bf').value) || 0) +
+        (parseFloat($('d-gi').value) || 0) +
+        (parseFloat($('d-tax').value) || 0) +
+        (parseFloat($('d-other').value) || 0);
+
+      const net = Math.max(0, earn - ded);
+      $('s-gross-out').textContent = fmtRsPK(earn);
+      $('s-ded-out').textContent = fmtRsPK(ded);
+      $('s-net-out').textContent = fmtRsPK(net);
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = $('salaryChart').getContext('2d');
+        if (salaryChart) salaryChart.destroy();
+        salaryChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Net Take-Home', 'Deductions'],
+            datasets: [{
+              data: [Math.round(net), Math.round(ded)],
+              backgroundColor: ['#0B5636', '#C43E38'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%'
+          }
+        });
+      }
+    }
+
+    function updateLPR() {
+      const basic = Math.max(0, parseFloat($('l-basic').value) || 0);
+      const days = Math.max(0, Math.min(365, parseFloat($('l-days').value) || 0));
+      const amt = (basic / 30) * days;
+      $('l-out').textContent = fmtRsPK(amt);
+    }
+
+    function renderFactorTable(filter = '') {
+      const tbody = $('factor-tbody');
+      tbody.innerHTML = '';
+      const q = filter.trim();
+      Object.keys(FACTORS).forEach((ageStr) => {
+        if (q && !ageStr.includes(q)) return;
+        const f = FACTORS[ageStr];
+        const tr = document.createElement('tr');
+        const is60 = ageStr === '60';
+        tr.className = is60 ? 'bg-[#FDF6E8] font-bold' : (Number(ageStr) % 2 === 0 ? 'bg-[#F8FBF9]' : 'bg-white');
+        tr.innerHTML = `
+          <td class="px-4 py-2 ${is60 ? 'text-[#9C6612]' : 'text-[#0B5636]'} font-bold">${ageStr} yrs</td>
+          <td class="px-4 py-2 font-mono font-semibold">${f.toFixed(4)}</td>
+          <td class="px-4 py-2 text-[#4B685B]">${restoreYears(f)} yrs</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.remove('zm-tab-active');
+          b.classList.add('zm-tab-idle');
+        });
+        btn.classList.add('zm-tab-active');
+        btn.classList.remove('zm-tab-idle');
+
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        $('tab-' + target).classList.remove('hidden');
+
+        if (target === 'pension') updatePension();
+        if (target === 'gpf') updateGPF();
+        if (target === 'payroll') updatePayroll();
+      });
+    });
+
+    // Language toggle (English / Roman Urdu)
+    let isRomanUrdu = false;
+    $('lang-btn').addEventListener('click', () => {
+      isRomanUrdu = !isRomanUrdu;
+      $('lang-btn').textContent = isRomanUrdu ? 'English' : 'Roman Urdu';
+      $('hdr-sub').textContent = isRomanUrdu
+        ? 'KP Pension, GP Fund aur Tankhwah Calculator'
+        : 'KP Pension, GP Fund & Payroll Calculator';
+      $('p-form-title').textContent = isRomanUrdu ? 'Pension Ki Maloomat' : 'Pension Inputs';
+      $('notice-txt').textContent = isRomanUrdu
+        ? 'KP Pension Rules 2021 aur Age 20–80 factors ke mutabiq (DAO Dir Lower). Final filing se pehle taza rates zaroor check karein.'
+        : 'Official formulas & Age 20–80 commutation factors (DAO Dir Lower / KP Notification 06-09-2021). Verify fluctuating FY rates before final filing.';
+      showToast(isRomanUrdu ? 'Roman Urdu mode active!' : 'English mode active!');
+    });
+
+    $('print-btn').addEventListener('click', () => window.print());
+
+    $('p-reset-btn').addEventListener('click', () => {
+      $('p-bps').value = '17';
+      $('p-age').value = '60';
+      $('p-basic').value = '80000';
+      $('p-special').value = '0';
+      $('p-spa').value = '0';
+      $('p-inc').value = '0';
+      $('p-lpr-inc').value = '0';
+      $('p-years').value = '28';
+      $('p-months').value = '0';
+      $('p-comm').value = '35';
+      $('p-med-pct').value = '20';
+      $('p-inc-pct').value = '0';
+      updatePension();
+      showToast('DAO Dir Lower Rs 80,000 example loaded!');
+    });
+
+    $('copy-pension-btn').addEventListener('click', () => {
+      const txt =
+        `KP Pension Calculation Summary (Rules 2021)\n` +
+        `Emoluments: ${$('r-emol').textContent}\n` +
+        `Effective Service: ${$('r-eff-yrs').textContent}\n` +
+        `Gross Pension: ${$('r-gross').textContent}\n` +
+        `Commuted Portion: ${$('r-commuted').textContent}\n` +
+        `Lump Sum: ${$('r-lump').textContent}\n` +
+        `Monthly Net Pension: ${$('r-net').textContent}\n` +
+        `Medical Allowance: ${$('r-med').textContent}\n` +
+        `Total Est. Monthly: ${$('r-total-monthly').textContent}\n` +
+        `Restoration (Rule 14): ${$('r-restore').textContent}\n` +
+        `— Generated via Zahoor Ali Mehdi KP Calculator`;
+      copyText(txt);
+    });
+
+    // Auto-update Medical Allowance % when Pension BPS changes
+    $('p-bps').addEventListener('change', () => {
+      const b = parseInt($('p-bps').value, 10) || 17;
+      $('p-med-pct').value = b <= 15 ? 25 : 20;
+      updatePension();
+    });
+
+    // Auto-update Official BFKP rate when Payroll BPS changes
+    $('s-bps').addEventListener('change', () => {
+      const b = parseInt($('s-bps').value, 10) || 17;
+      $('d-bf').value = getBFKPRate(b);
+      updatePayroll();
+    });
+
+    ['p-age', 'p-basic', 'p-special', 'p-spa', 'p-inc', 'p-lpr-inc', 'p-years', 'p-months', 'p-comm', 'p-med-pct', 'p-inc-pct']
+      .forEach((id) => $(id).addEventListener('input', updatePension));
+
+    ['g-open', 'g-sub', 'g-rate', 'g-years', 'g-growth']
+      .forEach((id) => $(id).addEventListener('input', updateGPF));
+
+    ['s-basic', 's-hra', 's-conv', 's-med', 's-adhoc', 's-other-earn', 'd-gpf', 'd-bf', 'd-gi', 'd-tax', 'd-other']
+      .forEach((id) => $(id).addEventListener('input', updatePayroll));
+
+    ['l-basic', 'l-days'].forEach((id) => $(id).addEventListener('input', updateLPR));
+    $('t-search').addEventListener('input', (e) => renderFactorTable(e.target.value));
+
+    // Init
+    initBPS();
+    renderFactorTable();
+    updatePension();
+    updateGPF();
+    updatePayroll();
+    updateLPR();
+  </script>
+</body>
+</html>
